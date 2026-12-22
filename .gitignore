@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.env
+*.env
+
+# Media / build outputs
+output/
+media/
+build/
+tmp/
+*.mp4
+*.mp3
+*.wav
+*.ass
+*.srt
+*.log
+
+# OAuth / secrets (NEVER commit)
+client_secret*.json
+token*.json
+credentials*.json
+*.pem
+*.key
