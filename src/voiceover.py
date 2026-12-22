@@ -1,8 +1,8 @@
-"""Bulletproof TTS voiceover generator for GitHub Actions and local runs.
+"""Single-voice TTS generator with automatic fallback for GitHub Actions and local runs.
 
-Tries Edge-TTS (with retries + alternate voices) first for ultra-natural narration,
-and automatically falls back to gTTS (Google TTS) if Microsoft blocks/rate-limits
-the runner IP with WebSocket close code 1006.
+Guarantees ONE consistent voice across every scene of the video (never mixes Edge-TTS
+and gTTS in the same Short). If Edge-TTS fails on any scene after retrying, all scenes
+are cleanly synthesized with gTTS so narration stays 100% uniform.
 """
 
 from __future__ import annotations
@@ -16,12 +16,7 @@ from typing import Any
 
 import edge_tts
 
-FALLBACK_VOICES = [
-    "en-US-AndrewNeural",
-    "en-US-GuyNeural",
-    "en-US-ChristopherNeural",
-    "en-US-EricNeural",
-]
+DEFAULT_VOICE = "en-US-AndrewNeural"
 
 
 def get_audio_duration(path: Path) -> float:
@@ -97,42 +92,54 @@ def _synthesize_gtts(text: str, out_mp3: Path, speed: float = 1.15) -> list[dict
     return []
 
 
-_EDGE_BLOCKED = False
-
-
-def _synthesize_with_fallback(text: str, primary_voice: str, out_mp3: Path) -> list[dict[str, Any]]:
-    global _EDGE_BLOCKED
-    if not _EDGE_BLOCKED:
-        voices = [primary_voice] + [v for v in FALLBACK_VOICES if v != primary_voice]
+def _try_all_edge(scenes: list[dict[str, Any]], voice: str, audio_dir: Path) -> list[list[dict[str, Any]]] | None:
+    """Try synthesizing EVERY scene with the exact same Edge-TTS voice."""
+    all_words: list[list[dict[str, Any]]] = []
+    for idx, scene in enumerate(scenes):
+        mp3_path = audio_dir / f"scene_{idx:02d}.mp3"
+        succeeded = False
         last_err: Exception | None = None
-        for attempt, voice in enumerate(voices[:2], start=1):
+        for attempt in range(1, 3):
             try:
-                return asyncio.run(_synthesize_edge(text, voice, out_mp3))
+                words = asyncio.run(_synthesize_edge(scene["narration"], voice, mp3_path))
+                all_words.append(words)
+                succeeded = True
+                break
             except Exception as exc:
                 last_err = exc
-                print(f"[tts] Edge-TTS attempt {attempt} ({voice}) failed: {exc}")
-                time.sleep(0.8 * attempt)
-        _EDGE_BLOCKED = True
-        print(f"[tts] Edge-TTS unavailable on this runner ({last_err}). Switching to gTTS for all remaining scenes.")
-
-    return _synthesize_gtts(text, out_mp3, speed=1.15)
+                print(f"[tts] Edge-TTS ({voice}) scene {idx} attempt {attempt} failed: {exc}")
+                time.sleep(0.9 * attempt)
+        if not succeeded:
+            print(f"[tts] Edge-TTS failed on scene {idx} ({last_err}). Re-generating ALL scenes with gTTS for one consistent voice.")
+            return None
+    print(f"[tts] All {len(scenes)} scenes synthesized with single Edge-TTS voice: {voice}")
+    return all_words
 
 
 def generate_voiceovers(
     story: dict[str, Any],
     work_dir: Path,
 ) -> tuple[list[dict[str, Any]], float]:
-    """Generate MP3 + word timings for every scene. Returns enriched scene timings and total duration."""
-    voice = story.get("voice", "en-US-AndrewNeural")
+    """Generate MP3 + word timings for every scene using ONE consistent voice."""
+    voice = story.get("voice", DEFAULT_VOICE)
+    scenes = story["scenes"]
     audio_dir = work_dir / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
+
+    scene_words = _try_all_edge(scenes, voice, audio_dir)
+    if scene_words is None:
+        # Clean fallback: synthesize ALL scenes with gTTS so voice never switches mid-video
+        scene_words = []
+        for idx, scene in enumerate(scenes):
+            mp3_path = audio_dir / f"scene_{idx:02d}.mp3"
+            scene_words.append(_synthesize_gtts(scene["narration"], mp3_path, speed=1.15))
+        print(f"[tts] All {len(scenes)} scenes synthesized with single gTTS voice.")
 
     timings: list[dict[str, Any]] = []
     cursor = 0.0
 
-    for idx, scene in enumerate(story["scenes"]):
+    for idx, (scene, words) in enumerate(zip(scenes, scene_words)):
         mp3_path = audio_dir / f"scene_{idx:02d}.mp3"
-        words = _synthesize_with_fallback(scene["narration"], voice, mp3_path)
         speech_dur = get_audio_duration(mp3_path)
         pause = float(scene.get("pause", 0.16))
         scene_dur = round(speech_dur + pause, 3)
@@ -148,7 +155,6 @@ def generate_voiceovers(
                     }
                 )
         else:
-            # Proportional duration weighting by word length for smooth captions when using gTTS
             tokens = scene["narration"].split()
             weights = [max(2, len(tok.strip(".,!?;:"))) for tok in tokens]
             total_w = float(sum(weights) or 1)

@@ -125,9 +125,8 @@ Requirements:
   - "orbit_system": keys -> title, center_label (1-4 chars), caption, narration, color
   - "stat_spotlight": keys -> title, number (integer), unit, subtitle, narration, color
   - "timeline_steps": keys -> title, steps (3 items with step, label), narration, color
-  - "takeaway_card": keys -> kicker, headline (short with \\n), cta, narration, color
 - Allowed color tokens: "primary", "secondary", "accent", "danger", "success".
-- Scene 1 should be "hero_title" and the final scene should be "takeaway_card".
+- Scene 1 should be "hero_title". End naturally on a strong visual scene (such as "stat_spotlight", "energy_core", or "orbit_system") — DO NOT use a "takeaway_card" / "LIKE & SUBSCRIBE" box card.
 - Include SEO-friendly title (ending with #shorts), rich description with hashtags, and 8-12 tags.
 
 Return ONLY valid JSON with keys:
