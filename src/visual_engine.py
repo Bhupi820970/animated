@@ -155,33 +155,13 @@ class AnimatedShortScene(Scene):
         self.add(bg_layer)
 
         total_scenes = len(story["scenes"])
-        total_duration = sum(float(t["duration"]) for t in timings)
-        progress_tracker = ValueTracker(0.0)
-        progress_bar_bg = Line(
-            start=np.array([-3.9, 7.35, 0]),
-            end=np.array([3.9, 7.35, 0]),
-            color="#1E293B",
-            stroke_width=8,
-        )
-        accent_hex = _hex(self.theme, "primary", "#FFB300")
-        progress_bar_fg = always_redraw(
-            lambda: Line(
-                start=np.array([-3.9, 7.35, 0]),
-                end=np.array([-3.9 + 7.8 * max(0.002, min(1.0, progress_tracker.get_value())), 7.35, 0]),
-                color=accent_hex,
-                stroke_width=8,
-            )
-        )
-        self.add(progress_bar_bg, progress_bar_fg)
 
         # Render each scene strictly locked to its voiceover duration
-        elapsed_total = 0.0
         for idx, (scene_data, timing) in enumerate(zip(story["scenes"], timings)):
             dur = float(timing["duration"])
             stype = scene_data.get("type", "energy_core")
             scene_color = _hex(self.theme, scene_data.get("color", "primary"))
 
-            target_prog_end = (elapsed_total + dur) / max(total_duration, 0.1)
             self._scene_spent = 0.0
             self._scene_dur = dur
 
@@ -215,8 +195,6 @@ class AnimatedShortScene(Scene):
             else:
                 group = self._render_energy_core(scene_data, scene_color, dur)
 
-            progress_tracker.set_value(target_prog_end)
-
             # Hold the scene visual on screen until right before the cut, then transition out
             if idx < total_scenes - 1:
                 out_t = 0.28
@@ -230,8 +208,6 @@ class AnimatedShortScene(Scene):
                 if rem > 0.02:
                     self.wait(rem)
                     self._scene_spent += rem
-
-            elapsed_total += dur
 
     # ---------- Timing helpers ----------
     def _remaining(self) -> float:
