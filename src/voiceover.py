@@ -1,14 +1,27 @@
-"""Edge-TTS voiceover generator with exact per-scene audio and word timestamps."""
+"""Bulletproof TTS voiceover generator for GitHub Actions and local runs.
+
+Tries Edge-TTS (with retries + alternate voices) first for ultra-natural narration,
+and automatically falls back to gTTS (Google TTS) if Microsoft blocks/rate-limits
+the runner IP with WebSocket close code 1006.
+"""
 
 from __future__ import annotations
 
 import asyncio
 import json
 import subprocess
+import time
 from pathlib import Path
 from typing import Any
 
 import edge_tts
+
+FALLBACK_VOICES = [
+    "en-US-AndrewNeural",
+    "en-US-GuyNeural",
+    "en-US-ChristopherNeural",
+    "en-US-EricNeural",
+]
 
 
 def get_audio_duration(path: Path) -> float:
@@ -28,7 +41,7 @@ def get_audio_duration(path: Path) -> float:
     return float(out)
 
 
-async def _synthesize_scene(
+async def _synthesize_edge(
     text: str,
     voice: str,
     out_mp3: Path,
@@ -52,7 +65,57 @@ async def _synthesize_scene(
                         "end": round(start + dur, 4),
                     }
                 )
+    if not out_mp3.exists() or out_mp3.stat().st_size < 512:
+        raise RuntimeError(f"Edge-TTS produced empty audio for voice {voice}")
     return words
+
+
+def _synthesize_gtts(text: str, out_mp3: Path, speed: float = 1.15) -> list[dict[str, Any]]:
+    from gtts import gTTS
+
+    raw_mp3 = out_mp3.with_suffix(".gtts_raw.mp3")
+    gTTS(text=text, lang="en", tld="com", slow=False).save(str(raw_mp3))
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-i",
+            str(raw_mp3),
+            "-af",
+            f"atempo={speed:.2f}",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "192k",
+            str(out_mp3),
+        ],
+        check=True,
+    )
+    raw_mp3.unlink(missing_ok=True)
+    return []
+
+
+_EDGE_BLOCKED = False
+
+
+def _synthesize_with_fallback(text: str, primary_voice: str, out_mp3: Path) -> list[dict[str, Any]]:
+    global _EDGE_BLOCKED
+    if not _EDGE_BLOCKED:
+        voices = [primary_voice] + [v for v in FALLBACK_VOICES if v != primary_voice]
+        last_err: Exception | None = None
+        for attempt, voice in enumerate(voices[:2], start=1):
+            try:
+                return asyncio.run(_synthesize_edge(text, voice, out_mp3))
+            except Exception as exc:
+                last_err = exc
+                print(f"[tts] Edge-TTS attempt {attempt} ({voice}) failed: {exc}")
+                time.sleep(0.8 * attempt)
+        _EDGE_BLOCKED = True
+        print(f"[tts] Edge-TTS unavailable on this runner ({last_err}). Switching to gTTS for all remaining scenes.")
+
+    return _synthesize_gtts(text, out_mp3, speed=1.15)
 
 
 def generate_voiceovers(
@@ -69,7 +132,7 @@ def generate_voiceovers(
 
     for idx, scene in enumerate(story["scenes"]):
         mp3_path = audio_dir / f"scene_{idx:02d}.mp3"
-        words = asyncio.run(_synthesize_scene(scene["narration"], voice, mp3_path))
+        words = _synthesize_with_fallback(scene["narration"], voice, mp3_path)
         speech_dur = get_audio_duration(mp3_path)
         pause = float(scene.get("pause", 0.16))
         scene_dur = round(speech_dur + pause, 3)
@@ -85,17 +148,21 @@ def generate_voiceovers(
                     }
                 )
         else:
-            # Fallback even distribution if a voice doesn't emit WordBoundary events
+            # Proportional duration weighting by word length for smooth captions when using gTTS
             tokens = scene["narration"].split()
-            step = speech_dur / max(len(tokens), 1)
-            for ti, tok in enumerate(tokens):
+            weights = [max(2, len(tok.strip(".,!?;:"))) for tok in tokens]
+            total_w = float(sum(weights) or 1)
+            local_t = 0.0
+            for tok, wt in zip(tokens, weights):
+                w_dur = speech_dur * (wt / total_w)
                 shifted_words.append(
                     {
                         "word": tok,
-                        "start": round(cursor + ti * step, 4),
-                        "end": round(cursor + (ti + 1) * step, 4),
+                        "start": round(cursor + local_t, 4),
+                        "end": round(cursor + local_t + w_dur, 4),
                     }
                 )
+                local_t += w_dur
 
         timings.append(
             {
