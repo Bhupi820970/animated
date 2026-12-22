@@ -1,9 +1,6 @@
-name: Daily Animated Short
+name: Manual Short Render
 
 on:
-  schedule:
-    # Runs automatically every day at 13:00 UTC (6:30 PM IST)
-    - cron: "0 13 * * *"
   workflow_dispatch:
     inputs:
       category:
