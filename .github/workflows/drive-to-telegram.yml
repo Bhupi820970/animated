@@ -1,0 +1,85 @@
+name: Drive to Telegram (Daily Render)
+
+on:
+  schedule:
+    # Checks Google Drive once every day at 06:00 UTC (11:30 AM IST)
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      story_file:
+        description: "Optional repo story JSON path for manual demo render"
+        required: false
+        default: ""
+      max_videos:
+        description: "Maximum new Drive files to render in this run"
+        required: false
+        default: "3"
+
+permissions:
+  contents: write
+
+jobs:
+  render-and-backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install system rendering dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            ffmpeg \
+            libcairo2-dev \
+            libpango1.0-dev \
+            pkg-config \
+            python3-dev \
+            fonts-dejavu \
+            fonts-liberation
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Check Drive, render Shorts, and send to Telegram
+        env:
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+          GDRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GDRIVE_SERVICE_ACCOUNT_JSON }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_READY_TOPIC_ID: ${{ secrets.TELEGRAM_READY_TOPIC_ID }}
+          TELEGRAM_FAILED_TOPIC_ID: ${{ secrets.TELEGRAM_FAILED_TOPIC_ID }}
+        run: |
+          ARGS="--quality high --max-videos ${{ github.event.inputs.max_videos || '3' }}"
+          if [ -n "${{ github.event.inputs.story_file }}" ]; then
+            ARGS="$ARGS --story ${{ github.event.inputs.story_file }}"
+          fi
+          python -m src.job_drive_to_telegram $ARGS
+
+      - name: Upload rendered Short artifact (if generated)
+        if: success() && hashFiles('output/short.mp4') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: animated-short-${{ github.run_number }}
+          path: |
+            output/short.mp4
+            output/metadata.json
+          retention-days: 14
+
+      - name: Save updated Drive, topic, and Telegram queue history
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add history/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update Drive and Telegram queue history [skip ci]"
+            git push
+          fi

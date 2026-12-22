@@ -1,0 +1,61 @@
+{
+  "id": "human-heart-truck-power",
+  "title": "Your Heart Makes Enough Power to Drive a Truck 20 Miles #shorts",
+  "description": "Every single day, your heart beats around 100,000 times and pumps 2,000 gallons of blood—generating enough energy to drive a truck 20 miles.\n\n#shorts #humanbody #biology #science #heart #health #facts #animation",
+  "tags": ["shorts", "human heart", "human body", "biology", "science", "facts", "health", "animation"],
+  "category": "Medicine & Human Body",
+  "style": "crimson",
+  "voice": "en-US-AndrewNeural",
+  "scenes": [
+    {
+      "type": "hero_title",
+      "badge": "HUMAN MACHINE",
+      "headline": "YOUR HEART\nIS A REAL\nENGINE",
+      "subline": "It never sleeps—even for one minute.",
+      "narration": "Right now inside your chest sits a muscle the size of your fist that creates enough energy every single day to drive a truck twenty miles.",
+      "color": "primary",
+      "pause": 0.16
+    },
+    {
+      "type": "stat_spotlight",
+      "title": "EVERY 24 HOURS",
+      "number": 100000,
+      "unit": "HEARTBEATS PER DAY",
+      "subtitle": "About 35 million beats every year",
+      "narration": "Without ever taking a break, your heart contracts around one hundred thousand times a day—pushing blood through sixty thousand miles of vessels.",
+      "color": "primary",
+      "pause": 0.16
+    },
+    {
+      "type": "flow_diagram",
+      "title": "ONE ENDLESS LOOP",
+      "nodes": ["LUNGS", "HEART PUMP", "WHOLE BODY"],
+      "node_labels": ["Oxygen In", "Pressure", "Fuel Delivered"],
+      "flow_mode": "forward",
+      "narration": "In less than one minute, a single drop of blood completes the entire loop from your heart, through your lungs, and back again.",
+      "color": "secondary",
+      "pause": 0.16
+    },
+    {
+      "type": "compare_bars",
+      "title": "DAILY BLOOD PUMPED",
+      "bars": [
+        {"label": "BATHTUB", "value": 18, "display": "~50 Gallons", "color": "secondary"},
+        {"label": "YOUR HEART", "value": 98, "display": "2,000 Gallons", "color": "primary"}
+      ],
+      "callout": "40 BATHTUBS A DAY",
+      "narration": "Total blood moved in one day? About two thousand gallons—enough to fill forty full bathtubs.",
+      "color": "primary",
+      "pause": 0.16
+    },
+    {
+      "type": "energy_core",
+      "title": "LIFETIME OUTPUT",
+      "core_label": "MOON\n& BACK",
+      "rings": 4,
+      "narration": "Add that up over an average lifetime, and your heart produces enough energy to drive that same truck all the way to the Moon and back.",
+      "color": "accent",
+      "pause": 0.45
+    }
+  ]
+}

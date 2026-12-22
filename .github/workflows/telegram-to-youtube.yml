@@ -1,0 +1,67 @@
+name: Telegram to YouTube (Daily Post)
+
+on:
+  schedule:
+    # Posts up to 2 Shorts per day from Telegram queue (13:00 UTC = 6:30 PM IST, 17:00 UTC = 10:30 PM IST)
+    - cron: "0 13 * * *"
+    - cron: "0 17 * * *"
+  workflow_dispatch:
+    inputs:
+      privacy:
+        description: "YouTube privacy status (public, unlisted, private)"
+        required: false
+        default: "private"
+      dry_run:
+        description: "Check queue without uploading (true/false)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+jobs:
+  publish-next-short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Pull next pending Short from Telegram and upload to YouTube
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_READY_TOPIC_ID: ${{ secrets.TELEGRAM_READY_TOPIC_ID }}
+          TELEGRAM_FAILED_TOPIC_ID: ${{ secrets.TELEGRAM_FAILED_TOPIC_ID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY_STATUS: ${{ github.event.inputs.privacy || 'private' }}
+          YT_CATEGORY_ID: "28"
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            python -m src.job_telegram_to_youtube --dry-run
+          else
+            python -m src.job_telegram_to_youtube
+          fi
+
+      - name: Save uploaded status to Telegram queue history
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add history/telegram_queue.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: mark Short uploaded in Telegram queue [skip ci]"
+            git push
+          fi

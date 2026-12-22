@@ -28,6 +28,7 @@ from manim import (
     Cross,
     DashedLine,
     Dot,
+    Ellipse,
     FadeIn,
     FadeOut,
     GrowFromCenter,
@@ -36,6 +37,7 @@ from manim import (
     ManimColor,
     MoveAlongPath,
     ParametricFunction,
+    Polygon,
     Rectangle,
     RoundedRectangle,
     Scene,
@@ -200,6 +202,14 @@ class AnimatedShortScene(Scene):
                 group = self._render_stat_spotlight(scene_data, scene_color, dur)
             elif stype == "timeline_steps":
                 group = self._render_timeline_steps(scene_data, scene_color, dur)
+            elif stype == "landmark_tower":
+                group = self._render_landmark_tower(scene_data, scene_color, dur)
+            elif stype == "fact_cards":
+                group = self._render_fact_cards(scene_data, scene_color, dur)
+            elif stype == "split_myth":
+                group = self._render_split_myth(scene_data, scene_color, dur)
+            elif stype == "map_pin":
+                group = self._render_map_pin(scene_data, scene_color, dur)
             elif stype == "takeaway_card":
                 group = self._render_takeaway_card(scene_data, scene_color, dur)
             else:
@@ -731,7 +741,308 @@ class AnimatedShortScene(Scene):
 
         return group
 
-    # ---------- Final Scene: Takeaway Card ----------
+    # ---------- Scene 9: Illustrated Landmark Tower (Sunset / Sky style!) ----------
+    def _render_landmark_tower(self, data: dict[str, Any], color: str, dur: float) -> VGroup:
+        header = self._scene_header(data.get("title", "WORLD ICON"), color)
+        landmark = str(data.get("landmark", "eiffel")).lower()
+        caption = data.get("caption", "")
+
+        # Rounded illustration viewport card with sky gradient bands
+        frame_w, frame_h = 7.6, 7.6
+        frame_center = np.array([0, 1.35, 0])
+        is_sky = landmark == "pisa" or data.get("sky", "sunset") == "sky"
+        sky_colors = (
+            ["#2563EB", "#3B82F6", "#60A5FA", "#BAE6FD"]
+            if is_sky
+            else ["#9D174D", "#E11D48", "#FB7185", "#FDBA74"]
+        )
+        backdrop = VGroup()
+        band_h = frame_h / len(sky_colors)
+        for i, sc in enumerate(sky_colors):
+            y_top = frame_center[1] + frame_h / 2 - i * band_h
+            backdrop.add(
+                Rectangle(
+                    width=frame_w,
+                    height=band_h + 0.04,
+                    fill_color=sc,
+                    fill_opacity=0.95,
+                    stroke_width=0,
+                ).move_to(np.array([0, y_top - band_h / 2, 0]))
+            )
+        border = RoundedRectangle(
+            corner_radius=0.32,
+            width=frame_w,
+            height=frame_h,
+            stroke_color="#FFFFFF",
+            stroke_width=4,
+            fill_opacity=0,
+        ).move_to(frame_center)
+
+        # Fluffy drifting clouds
+        def _cloud(cx: float, cy: float, s: float = 1.0) -> VGroup:
+            return VGroup(
+                Ellipse(width=1.4 * s, height=0.55 * s, fill_color="#FFFFFF", fill_opacity=0.9, stroke_width=0),
+                Circle(radius=0.34 * s, fill_color="#FFFFFF", fill_opacity=0.9, stroke_width=0).shift(UP * 0.16 * s + LEFT * 0.25 * s),
+                Circle(radius=0.28 * s, fill_color="#FFFFFF", fill_opacity=0.9, stroke_width=0).shift(UP * 0.12 * s + RIGHT * 0.22 * s),
+            ).move_to(np.array([cx, cy, 0]))
+
+        clouds = VGroup(_cloud(-2.1, 3.85, 0.9), _cloud(2.0, 2.95, 1.05), _cloud(-1.3, 1.95, 0.65))
+
+        # Ground strip + subtle trees
+        ground_y = frame_center[1] - frame_h / 2 + 0.72
+        ground = Rectangle(
+            width=frame_w,
+            height=1.45,
+            fill_color="#166534" if is_sky else "#3F6212",
+            fill_opacity=1.0,
+            stroke_width=0,
+        ).move_to(np.array([0, ground_y, 0]))
+        road = Rectangle(
+            width=frame_w,
+            height=0.36,
+            fill_color="#334155",
+            fill_opacity=1.0,
+            stroke_width=0,
+        ).move_to(np.array([0, frame_center[1] - frame_h / 2 + 0.18, 0]))
+
+        trees = VGroup()
+        for tx in (-3.1, -2.55, 2.55, 3.1):
+            trees.add(
+                Circle(radius=0.42, fill_color="#14532D", fill_opacity=0.95, stroke_width=0).move_to(
+                    np.array([tx, ground_y + 0.85, 0])
+                ),
+                Rectangle(width=0.14, height=0.45, fill_color="#78350F", fill_opacity=1.0, stroke_width=0).move_to(
+                    np.array([tx, ground_y + 0.45, 0])
+                ),
+            )
+
+        # Build stylized landmark silhouette
+        base_y = ground_y + 0.68
+        tower = VGroup()
+        if landmark == "pisa":
+            body = VGroup()
+            for tier in range(5):
+                tw = 1.95 - tier * 0.06
+                th = 0.78
+                rect = RoundedRectangle(
+                    corner_radius=0.06,
+                    width=tw,
+                    height=th,
+                    fill_color="#F8FAFC",
+                    fill_opacity=1.0,
+                    stroke_color="#475569",
+                    stroke_width=2.5,
+                ).move_to(np.array([0, base_y + 0.39 + tier * 0.8, 0]))
+                body.add(rect)
+                for ax in np.linspace(-tw / 2 + 0.25, tw / 2 - 0.25, 4):
+                    body.add(
+                        RoundedRectangle(
+                            corner_radius=0.08,
+                            width=0.18,
+                            height=0.44,
+                            fill_color="#CBD5E1",
+                            fill_opacity=0.95,
+                            stroke_color="#64748B",
+                            stroke_width=1.5,
+                        ).move_to(np.array([ax, rect.get_center()[1], 0]))
+                    )
+            top = RoundedRectangle(
+                corner_radius=0.06, width=1.35, height=0.62,
+                fill_color="#F8FAFC", fill_opacity=1.0, stroke_color="#475569", stroke_width=2.5
+            ).move_to(np.array([0, base_y + 4.35, 0]))
+            pole = Line(top.get_top(), top.get_top() + UP * 0.72, color="#1E293B", stroke_width=4)
+            flag = Polygon(
+                pole.get_end(),
+                pole.get_end() + RIGHT * 0.55 + DOWN * 0.08,
+                pole.get_end() + RIGHT * 0.55 + DOWN * 0.36,
+                pole.get_end() + DOWN * 0.28,
+                fill_color="#16A34A", fill_opacity=1.0, stroke_color="#FFFFFF", stroke_width=1.5,
+            )
+            body.add(top, pole, flag)
+            body.rotate(-0.11, about_point=np.array([0, base_y, 0]))
+            tower.add(body)
+        elif landmark == "pyramid":
+            p_main = Polygon(
+                np.array([-2.3, base_y, 0]),
+                np.array([2.3, base_y, 0]),
+                np.array([0, base_y + 4.2, 0]),
+                fill_color="#D97706", fill_opacity=0.98, stroke_color="#78350F", stroke_width=3,
+            )
+            p_shade = Polygon(
+                np.array([0, base_y, 0]),
+                np.array([2.3, base_y, 0]),
+                np.array([0, base_y + 4.2, 0]),
+                fill_color="#92400E", fill_opacity=0.45, stroke_width=0,
+            )
+            tower.add(p_main, p_shade)
+        elif landmark == "rocket":
+            body = RoundedRectangle(corner_radius=0.35, width=1.15, height=3.4, fill_color="#F8FAFC", fill_opacity=1.0, stroke_color="#334155", stroke_width=3).move_to(np.array([0, base_y + 2.35, 0]))
+            nose = Polygon(np.array([-0.58, base_y + 3.9, 0]), np.array([0.58, base_y + 3.9, 0]), np.array([0, base_y + 5.15, 0]), fill_color="#EF4444", fill_opacity=1.0, stroke_color="#7F1D1D", stroke_width=2.5)
+            window = Circle(radius=0.25, fill_color="#38BDF8", fill_opacity=0.95, stroke_color="#0F172A", stroke_width=3).move_to(np.array([0, base_y + 3.0, 0]))
+            flame = Polygon(np.array([-0.38, base_y + 0.65, 0]), np.array([0.38, base_y + 0.65, 0]), np.array([0, base_y - 0.15, 0]), fill_color="#F59E0B", fill_opacity=0.95, stroke_width=0)
+            tower.add(flame, body, nose, window)
+        else:
+            # Classic Eiffel Tower silhouette with arch & cross-decks!
+            outer = Polygon(
+                np.array([-1.75, base_y, 0]),
+                np.array([-0.82, base_y + 1.9, 0]),
+                np.array([-0.36, base_y + 3.6, 0]),
+                np.array([-0.14, base_y + 5.2, 0]),
+                np.array([0.0, base_y + 5.75, 0]),
+                np.array([0.14, base_y + 5.2, 0]),
+                np.array([0.36, base_y + 3.6, 0]),
+                np.array([0.82, base_y + 1.9, 0]),
+                np.array([1.75, base_y, 0]),
+                fill_color="#312E48",
+                fill_opacity=0.98,
+                stroke_color="#1E1B2E",
+                stroke_width=3.5,
+            )
+            arch = Arc(radius=0.78, start_angle=0, angle=math.pi, stroke_color="#FDBA74", stroke_width=14).move_to(
+                np.array([0, base_y + 0.42, 0])
+            )
+            deck1 = Rectangle(width=2.1, height=0.22, fill_color="#475569", fill_opacity=1.0, stroke_color="#1E1B2E", stroke_width=2.5).move_to(
+                np.array([0, base_y + 1.9, 0])
+            )
+            deck2 = Rectangle(width=1.08, height=0.18, fill_color="#475569", fill_opacity=1.0, stroke_color="#1E1B2E", stroke_width=2.5).move_to(
+                np.array([0, base_y + 3.6, 0])
+            )
+            lattice = VGroup()
+            for ly in np.linspace(base_y + 0.9, base_y + 4.9, 7):
+                frac = (ly - base_y) / 5.75
+                hw = 1.45 * (1 - frac) + 0.1
+                lattice.add(
+                    Line(np.array([-hw, ly, 0]), np.array([hw, ly, 0]), color="#94A3B8", stroke_width=2, stroke_opacity=0.65)
+                )
+            tower.add(outer, arch, lattice, deck1, deck2)
+
+        cap_mob = _safe_text(caption, font_size=28, color="#FFFFFF", max_width=7.0).move_to(np.array([0, -2.95, 0]))
+
+        self._play(FadeIn(header, shift=DOWN * 0.2), FadeIn(backdrop), Create(border), run_time=0.55)
+        self._play(FadeIn(ground), FadeIn(road), FadeIn(trees), FadeIn(clouds), run_time=0.5)
+        self._play(FadeIn(tower, shift=UP * 0.55), FadeIn(cap_mob, shift=UP * 0.15), run_time=0.85)
+
+        rem = self._remaining() - 0.35
+        if rem > 0.8:
+            self._play(
+                clouds.animate.shift(RIGHT * 0.45),
+                tower.animate.scale(1.04, about_point=np.array([0, base_y, 0])),
+                run_time=min(3.5, rem),
+                rate_func=linear,
+            )
+
+        return VGroup(header, backdrop, border, clouds, ground, road, trees, tower, cap_mob)
+
+    # ---------- Scene 10: Fact Cards ----------
+    def _render_fact_cards(self, data: dict[str, Any], color: str, dur: float) -> VGroup:
+        header = self._scene_header(data.get("title", "KEY FACTS"), color)
+        cards = data.get("cards", [])[:3]
+        self._play(FadeIn(header, shift=DOWN * 0.2), run_time=0.45)
+
+        group = VGroup(header)
+        ys = [3.15, 0.95, -1.25] if len(cards) == 3 else [2.4, -0.35]
+
+        for idx, cd in enumerate(cards):
+            y = ys[idx]
+            cc = _hex(self.theme, cd.get("color", "primary"))
+            box = RoundedRectangle(
+                corner_radius=0.26,
+                width=7.25,
+                height=1.75,
+                fill_color="#0F172A",
+                fill_opacity=0.94,
+                stroke_color=cc,
+                stroke_width=3.5,
+            ).move_to(np.array([0, y, 0]))
+            bar = RoundedRectangle(
+                corner_radius=0.1,
+                width=0.18,
+                height=1.25,
+                fill_color=cc,
+                fill_opacity=1.0,
+                stroke_width=0,
+            ).move_to(np.array([-3.25, y, 0]))
+            title_mob = _safe_text(cd.get("headline", ""), font_size=30, color=cc, max_width=6.0).move_to(
+                np.array([0.12, y + 0.34, 0])
+            )
+            detail_mob = _safe_text(
+                cd.get("detail", ""), font_size=24, color="#E2E8F0", weight="NORMAL", max_width=6.0
+            ).move_to(np.array([0.12, y - 0.32, 0]))
+            card_grp = VGroup(box, bar, title_mob, detail_mob)
+            self._play(FadeIn(card_grp, shift=UP * 0.28), run_time=0.6)
+            group.add(card_grp)
+
+        return group
+
+    # ---------- Scene 11: Myth vs Reality Split ----------
+    def _render_split_myth(self, data: dict[str, Any], color: str, dur: float) -> VGroup:
+        header = self._scene_header(data.get("title", "MYTH VS REALITY"), color)
+        myth_txt = data.get("myth", "Common belief")
+        reality_txt = data.get("reality", "Actual truth")
+
+        myth_box = RoundedRectangle(
+            corner_radius=0.28, width=7.2, height=2.45,
+            fill_color="#1F0B14", fill_opacity=0.95, stroke_color="#FB7185", stroke_width=4,
+        ).move_to(np.array([0, 2.75, 0]))
+        myth_tag = _safe_text("MYTH", font_size=26, color="#FB7185", max_width=3.0).move_to(np.array([0, 3.45, 0]))
+        myth_body = _safe_text(myth_txt, font_size=32, color="#FFFFFF", max_width=6.4).move_to(np.array([0, 2.45, 0]))
+
+        real_box = RoundedRectangle(
+            corner_radius=0.28, width=7.2, height=2.65,
+            fill_color="#071F19", fill_opacity=0.95, stroke_color="#10B981", stroke_width=4.5,
+        ).move_to(np.array([0, -0.55, 0]))
+        real_tag = _safe_text("REALITY", font_size=26, color="#10B981", max_width=3.0).move_to(np.array([0, 0.22, 0]))
+        real_body = _safe_text(reality_txt, font_size=33, color="#FFFFFF", max_width=6.4).move_to(np.array([0, -0.82, 0]))
+
+        self._play(FadeIn(header, shift=DOWN * 0.2), run_time=0.45)
+        self._play(FadeIn(myth_box, shift=LEFT * 0.3), FadeIn(myth_tag), Write(myth_body), run_time=0.7)
+        cross = Cross(myth_body, stroke_color="#FB7185", stroke_width=5)
+        self._play(Create(cross), run_time=0.45)
+        self._play(FadeIn(real_box, shift=RIGHT * 0.3), FadeIn(real_tag), Write(real_body), run_time=0.75)
+
+        return VGroup(header, myth_box, myth_tag, myth_body, cross, real_box, real_tag, real_body)
+
+    # ---------- Scene 12: Map Pin Radar ----------
+    def _render_map_pin(self, data: dict[str, Any], color: str, dur: float) -> VGroup:
+        header = self._scene_header(data.get("title", "LOCATION"), color)
+        place = data.get("place", "PARIS, FRANCE")
+        coords = data.get("coords", "48.8584° N, 2.2945° E")
+        center = np.array([0, 1.55, 0])
+
+        rings = VGroup(
+            Circle(radius=2.55, stroke_color=color, stroke_width=2.5, stroke_opacity=0.22).move_to(center),
+            Circle(radius=1.85, stroke_color=color, stroke_width=3, stroke_opacity=0.38).move_to(center),
+            Circle(radius=1.15, stroke_color=color, stroke_width=3.5, stroke_opacity=0.58).move_to(center),
+        )
+        pin_head = Circle(radius=0.65, fill_color=color, fill_opacity=0.98, stroke_color="#FFFFFF", stroke_width=4).move_to(center + UP * 0.38)
+        pin_dot = Circle(radius=0.22, fill_color="#060913", fill_opacity=1.0, stroke_width=0).move_to(center + UP * 0.38)
+        pin_tip = Polygon(
+            center + UP * 0.05 + LEFT * 0.44,
+            center + UP * 0.05 + RIGHT * 0.44,
+            center + DOWN * 0.72,
+            fill_color=color, fill_opacity=0.98, stroke_width=0,
+        )
+        pin = VGroup(pin_tip, pin_head, pin_dot)
+
+        place_mob = _safe_text(place.upper(), font_size=42, color="#FFFFFF", max_width=7.2).move_to(np.array([0, -1.65, 0]))
+        coord_mob = _safe_text(coords, font_size=26, color=color, weight="NORMAL", max_width=6.8).move_to(np.array([0, -2.4, 0]))
+
+        self._play(FadeIn(header, shift=DOWN * 0.2), LaggedStart(*[GrowFromCenter(r) for r in rings], lag_ratio=0.14), run_time=0.75)
+        self._play(FadeIn(pin, shift=DOWN * 0.4), Write(place_mob), FadeIn(coord_mob), run_time=0.7)
+
+        rem = self._remaining() - 0.35
+        while rem > 1.2:
+            self._play(
+                rings.animate.scale(1.08),
+                pin.animate.shift(UP * 0.14),
+                run_time=min(1.0, rem * 0.5),
+                rate_func=there_and_back,
+            )
+            rem = self._remaining() - 0.35
+
+        return VGroup(header, rings, pin, place_mob, coord_mob)
+
+    # ---------- Optional Closing Card (kept for backwards compatibility) ----------
     def _render_takeaway_card(self, data: dict[str, Any], color: str, dur: float) -> VGroup:
         card = RoundedRectangle(
             corner_radius=0.42,

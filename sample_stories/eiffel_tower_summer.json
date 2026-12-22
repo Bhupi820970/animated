@@ -1,0 +1,73 @@
+{
+  "id": "eiffel-tower-grows-in-summer",
+  "title": "Why the Eiffel Tower Grows 6 Inches Every Summer #shorts",
+  "description": "Every summer, the Eiffel Tower literally gets taller by about 15 centimeters—without anyone adding a single bolt. Here's the physics secret behind Paris's most famous landmark.\n\n#shorts #eiffeltower #paris #science #engineering #facts #physics #animation",
+  "tags": ["shorts", "eiffel tower", "paris", "science", "engineering", "physics", "thermal expansion", "facts", "animation"],
+  "category": "Engineering & Megastructures",
+  "style": "sunset",
+  "voice": "en-US-AndrewNeural",
+  "scenes": [
+    {
+      "type": "landmark_tower",
+      "title": "PARIS'S MOVING GIANT",
+      "landmark": "eiffel",
+      "sky": "sunset",
+      "caption": "It grows taller every single summer",
+      "narration": "Believe it or not, the Eiffel Tower gets taller every summer by up to six inches—and then shrinks right back down in winter.",
+      "color": "primary",
+      "pause": 0.16
+    },
+    {
+      "type": "map_pin",
+      "title": "WHERE IT STANDS",
+      "place": "PARIS, FRANCE",
+      "coords": "48.8584° N, 2.2945° E",
+      "narration": "Built in 1889 right in the heart of Paris, the tower is made of more than seven thousand tons of solid wrought iron.",
+      "color": "accent",
+      "pause": 0.16
+    },
+    {
+      "type": "split_myth",
+      "title": "WHY IT CHANGES",
+      "myth": "The wind stretches the iron",
+      "reality": "Sunlight heats & expands metal",
+      "narration": "It is not being stretched by the wind or sinking unevenly. The real culprit is something called thermal expansion.",
+      "color": "secondary",
+      "pause": 0.16
+    },
+    {
+      "type": "flow_diagram",
+      "title": "THERMAL EXPANSION",
+      "nodes": ["SUN HEAT", "ATOMS VIBRATE", "IRON GROWS"],
+      "node_labels": ["Summer", "Move Faster", "+15 cm Tall"],
+      "flow_mode": "forward",
+      "narration": "When summer sunlight hits the iron, its atoms absorb energy, vibrate faster, and push slightly farther apart from one another.",
+      "color": "primary",
+      "pause": 0.16
+    },
+    {
+      "type": "compare_bars",
+      "title": "SEASONAL HEIGHT",
+      "bars": [
+        {"label": "WINTER", "value": 82, "display": "330.00 m", "color": "secondary"},
+        {"label": "SUMMER", "value": 98, "display": "330.15 m", "color": "primary"}
+      ],
+      "callout": "+6 INCHES IN HEAT",
+      "narration": "Across over a thousand feet of iron frame, those microscopic gaps add up to roughly fifteen centimeters—and it even leans slightly away from the sun.",
+      "color": "primary",
+      "pause": 0.16
+    },
+    {
+      "type": "fact_cards",
+      "title": "HIDDEN DETAILS",
+      "cards": [
+        {"headline": "18,038 IRON PARTS", "detail": "Held by 2.5 million rivets", "color": "primary"},
+        {"headline": "REPAINTED EVERY 7 YEARS", "detail": "60 tons of protective paint", "color": "secondary"},
+        {"headline": "BREATHES WITH SEASONS", "detail": "Tilts up to 7 inches from sun", "color": "accent"}
+      ],
+      "narration": "So Paris's most famous landmark isn't a frozen statue—it quietly breathes, bends, and grows with every season of the year.",
+      "color": "accent",
+      "pause": 0.45
+    }
+  ]
+}

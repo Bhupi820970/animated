@@ -1,0 +1,73 @@
+{
+  "id": "leaning-tower-of-pisa-secret",
+  "title": "Why the Leaning Tower of Pisa Still Hasn't Fallen #shorts",
+  "description": "The Leaning Tower of Pisa has been tilting since 1178 and survived at least four major earthquakes. How is it still standing? Here is the surprising engineering story.\n\n#shorts #pisa #italy #history #engineering #facts #architecture #animation",
+  "tags": ["shorts", "leaning tower of pisa", "pisa", "italy", "engineering", "history", "architecture", "facts", "animation"],
+  "category": "World History & Ancient Tech",
+  "style": "sky",
+  "voice": "en-US-AndrewNeural",
+  "scenes": [
+    {
+      "type": "landmark_tower",
+      "title": "THE IMPOSSIBLE TILT",
+      "landmark": "pisa",
+      "sky": "sky",
+      "caption": "Tilting for over 800 years",
+      "narration": "The Leaning Tower of Pisa started tilting before engineers even finished building it—yet somehow, it has survived for more than eight hundred years.",
+      "color": "primary",
+      "pause": 0.16
+    },
+    {
+      "type": "map_pin",
+      "title": "PISA, ITALY",
+      "place": "PIAZZA DEI MIRACOLI",
+      "coords": "43.7230° N, 10.3966° E",
+      "narration": "Its foundation was only three meters deep—and worse, it was built directly on top of soft clay, sand, and wet seashells.",
+      "color": "secondary",
+      "pause": 0.16
+    },
+    {
+      "type": "timeline_steps",
+      "title": "HOW IT SURVIVED",
+      "steps": [
+        {"step": "1178", "label": "Soft soil sinks on one side"},
+        {"step": "1272", "label": "Builders curve upper floors"},
+        {"step": "1990", "label": "Soil removed to stabilize tilt"}
+      ],
+      "narration": "As soon as the third floor went up, the south side sank. Builders paused for nearly a century, giving the ground time to compress and harden.",
+      "color": "primary",
+      "pause": 0.16
+    },
+    {
+      "type": "split_myth",
+      "title": "QUAKE PARADOX",
+      "myth": "Soft soil makes it collapse",
+      "reality": "Soft soil absorbs quake shocks",
+      "narration": "Wait—here is the wildest part. The exact same soft soil that made it lean is what saved it from at least four massive earthquakes.",
+      "color": "accent",
+      "pause": 0.16
+    },
+    {
+      "type": "stat_spotlight",
+      "title": "CURRENT LEAN",
+      "number": 4,
+      "unit": "DEGREES OFF VERTICAL",
+      "subtitle": "Reduced from 5.5 degrees by engineers",
+      "narration": "Modern engineers pulled back the lean from five point five degrees to just under four—safe for at least another two hundred years.",
+      "color": "secondary",
+      "pause": 0.16
+    },
+    {
+      "type": "fact_cards",
+      "title": "QUICK NUMBERS",
+      "cards": [
+        {"headline": "14,500 METRIC TONS", "detail": "Solid white marble weight", "color": "primary"},
+        {"headline": "294 STEPS TO TOP", "detail": "Uneven on the tilting side", "color": "secondary"},
+        {"headline": "4 EARTHQUAKES SURVIVED", "detail": "Thanks to flexible soft ground", "color": "accent"}
+      ],
+      "narration": "One of history's most famous construction mistakes accidentally became an earthquake-proof masterpiece.",
+      "color": "primary",
+      "pause": 0.45
+    }
+  ]
+}

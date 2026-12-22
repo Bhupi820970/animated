@@ -25,7 +25,62 @@ VALID_SCENE_TYPES = {
     "orbit_system",
     "stat_spotlight",
     "timeline_steps",
+    "landmark_tower",
+    "fact_cards",
+    "split_myth",
+    "map_pin",
     "takeaway_card",
+}
+
+THEME_PRESETS: dict[str, dict[str, str]] = {
+    "cosmos": {
+        "bg": "#060913",
+        "primary": "#FFB300",
+        "secondary": "#00E5FF",
+        "accent": "#A855F7",
+        "danger": "#FB7185",
+        "success": "#10B981",
+    },
+    "sunset": {
+        "bg": "#1A0D18",
+        "primary": "#FB923C",
+        "secondary": "#FDE047",
+        "accent": "#F472B6",
+        "danger": "#FB7185",
+        "success": "#34D399",
+    },
+    "sky": {
+        "bg": "#081C36",
+        "primary": "#38BDF8",
+        "secondary": "#FACC15",
+        "accent": "#4ADE80",
+        "danger": "#FB7185",
+        "success": "#22C55E",
+    },
+    "blueprint": {
+        "bg": "#061529",
+        "primary": "#22D3EE",
+        "secondary": "#FFFFFF",
+        "accent": "#60A5FA",
+        "danger": "#F87171",
+        "success": "#34D399",
+    },
+    "emerald": {
+        "bg": "#061812",
+        "primary": "#10B981",
+        "secondary": "#FBBF24",
+        "accent": "#2DD4BF",
+        "danger": "#FB7185",
+        "success": "#4ADE80",
+    },
+    "crimson": {
+        "bg": "#18070D",
+        "primary": "#FB7185",
+        "secondary": "#FBBF24",
+        "accent": "#C084FC",
+        "danger": "#EF4444",
+        "success": "#34D399",
+    },
 }
 
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
@@ -82,17 +137,9 @@ def _validate_story(story: dict[str, Any]) -> dict[str, Any]:
         scene.setdefault("color", "primary")
         scene.setdefault("pause", 0.16)
     story.setdefault("voice", "en-US-AndrewNeural")
-    story.setdefault(
-        "theme",
-        {
-            "bg": "#060913",
-            "primary": "#FFB300",
-            "secondary": "#00E5FF",
-            "accent": "#A855F7",
-            "danger": "#FB7185",
-            "success": "#10B981",
-        },
-    )
+    style_name = str(story.get("style", "cosmos")).lower()
+    if "theme" not in story or not isinstance(story.get("theme"), dict):
+        story["theme"] = THEME_PRESETS.get(style_name, THEME_PRESETS["cosmos"]).copy()
     return story
 
 
