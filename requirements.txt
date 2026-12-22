@@ -1,0 +1,8 @@
+manim>=0.18.1
+edge-tts>=6.1.12
+numpy>=1.26.0
+pillow>=10.0.0
+requests>=2.31.0
+google-api-python-client>=2.130.0
+google-auth-oauthlib>=1.2.0
+google-auth-httplib2>=0.2.0

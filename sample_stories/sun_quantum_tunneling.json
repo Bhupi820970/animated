@@ -1,0 +1,107 @@
+{
+  "id": "sun-should-not-shine-quantum-tunneling",
+  "title": "Why the Sun Shouldn't Actually Be Shining #shorts",
+  "description": "Classical physics says the Sun is 1,000 times too cold to fuse hydrogen. Yet it shines every single day. The secret? Quantum tunneling.\n\nFollow for a new mind-blowing animated explainer every single day!\n\n#shorts #science #physics #space #quantum #education #animation #facts",
+  "tags": [
+    "shorts",
+    "science",
+    "physics",
+    "quantum tunneling",
+    "sun",
+    "astrophysics",
+    "space",
+    "animation",
+    "educational",
+    "how it works"
+  ],
+  "category": "Physics & Quantum Mechanics",
+  "voice": "en-US-AndrewNeural",
+  "theme": {
+    "bg": "#060913",
+    "primary": "#FFB300",
+    "secondary": "#00E5FF",
+    "accent": "#A855F7",
+    "danger": "#FB7185",
+    "success": "#10B981"
+  },
+  "scenes": [
+    {
+      "type": "hero_title",
+      "badge": "IMPOSSIBLE PHYSICS",
+      "headline": "THE SUN\nSHOULDN'T SHINE",
+      "subline": "By classical physics, every star should be dark.",
+      "narration": "Technically, the Sun is not hot enough to shine. By the rules of classical physics, every star in the night sky should be completely cold and dark.",
+      "color": "primary",
+      "pause": 0.18
+    },
+    {
+      "type": "flow_diagram",
+      "title": "THE REPULSION WALL",
+      "nodes": ["PROTON +", "BARRIER", "PROTON +"],
+      "node_labels": ["Positive", "Electric Force", "Positive"],
+      "flow_mode": "bounce",
+      "narration": "Deep inside the Sun's core, hydrogen protons smash together at fifteen million degrees. Because they are both positively charged, they repel each other violently like two north magnets.",
+      "color": "danger",
+      "pause": 0.15
+    },
+    {
+      "type": "compare_bars",
+      "title": "MISSING TEMPERATURE",
+      "bars": [
+        {"label": "REQUIRED", "value": 100, "display": "15 Billion °C", "color": "danger"},
+        {"label": "ACTUAL SUN", "value": 12, "display": "15 Million °C", "color": "primary"}
+      ],
+      "callout": "1,000x TOO COLD",
+      "narration": "Sounds insanely hot, right? Except to force them to fuse under normal physics, the Sun would need to be a thousand times hotter. So those protons should just bounce off forever.",
+      "color": "primary",
+      "pause": 0.18
+    },
+    {
+      "type": "energy_core",
+      "title": "THE CHEAT CODE",
+      "core_label": "QUANTUM\nTUNNELING",
+      "rings": 4,
+      "narration": "Yet somehow, our star burns brilliantly. The secret is one of the strangest glitch-like rules in the universe: quantum tunneling.",
+      "color": "accent",
+      "pause": 0.18
+    },
+    {
+      "type": "wave_field",
+      "title": "WAVES LEAK THROUGH",
+      "left_label": "Probability Wave",
+      "barrier_label": "ENERGY WALL",
+      "right_label": "Tunneled!",
+      "narration": "At the subatomic scale, protons don't behave like solid marbles. They act like waves of probability. When a wave hits the energy barrier, it doesn't stop cleanly—a tiny tail leaks straight through the wall.",
+      "color": "secondary",
+      "pause": 0.15
+    },
+    {
+      "type": "orbit_system",
+      "title": "FUSION IGNITES",
+      "center_label": "He",
+      "caption": "Hydrogen → Helium + Sunlight",
+      "narration": "That tiny leak gives protons a microscopic chance to appear on the other side and fuse into helium, releasing a burst of pure energy.",
+      "color": "success",
+      "pause": 0.15
+    },
+    {
+      "type": "stat_spotlight",
+      "title": "EVERY SINGLE SECOND",
+      "number": 600,
+      "unit": "MILLION TONS",
+      "subtitle": "of hydrogen cheat physics right now",
+      "narration": "Because the Sun contains so many protons, this rare shortcut happens constantly—turning six hundred million tons of hydrogen into sunlight every single second.",
+      "color": "primary",
+      "pause": 0.18
+    },
+    {
+      "type": "takeaway_card",
+      "kicker": "MIND BLOWN?",
+      "headline": "YOU EXIST\nBECAUSE OF A\nQUANTUM GLITCH",
+      "cta": "LIKE & SUBSCRIBE FOR TOMORROW",
+      "narration": "You are literally alive today because subatomic particles break classical physics every second. Hit like if that blew your mind, and follow for tomorrow's hidden rule of the world.",
+      "color": "secondary",
+      "pause": 0.45
+    }
+  ]
+}
