@@ -51,17 +51,19 @@ jobs:
 
       - name: Generate and render animated Short
         env:
+          WF_INPUT_STORY_FILE: ${{ github.event.inputs.story_file }}
+          WF_INPUT_CATEGORY: ${{ github.event.inputs.category }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: "gemini-2.5-flash"
         run: |
-          ARGS="--quality high"
-          if [ -n "${{ github.event.inputs.story_file }}" ]; then
-            ARGS="$ARGS --story ${{ github.event.inputs.story_file }}"
+          ARGS=(--quality high)
+          if [ -n "${WF_INPUT_STORY_FILE}" ]; then
+            ARGS+=(--story "${WF_INPUT_STORY_FILE}")
           fi
-          if [ -n "${{ github.event.inputs.category }}" ]; then
-            ARGS="$ARGS --category \"${{ github.event.inputs.category }}\""
+          if [ -n "${WF_INPUT_CATEGORY}" ]; then
+            ARGS+=(--category "${WF_INPUT_CATEGORY}")
           fi
-          eval python -m src.pipeline $ARGS
+          python -m src.pipeline "${ARGS[@]}"
 
       - name: Upload rendered Short as workflow artifact
         uses: actions/upload-artifact@v4

@@ -39,6 +39,7 @@ jobs:
 
       - name: Pull next pending Short from Telegram and upload to YouTube
         env:
+          WF_INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_READY_TOPIC_ID: ${{ secrets.TELEGRAM_READY_TOPIC_ID }}
@@ -49,7 +50,7 @@ jobs:
           YT_PRIVACY_STATUS: ${{ github.event.inputs.privacy || 'private' }}
           YT_CATEGORY_ID: "28"
         run: |
-          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+          if [ "${WF_INPUT_DRY_RUN}" = "true" ]; then
             python -m src.job_telegram_to_youtube --dry-run
           else
             python -m src.job_telegram_to_youtube
